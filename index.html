@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141023"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>PARTY / Музыкальный плеер</title>
+<style>
+:root{color-scheme:dark;--bg:#141023;--fg:#fff8f1;--pink:#ff8dac;--lime:#d9ff74;--violet:#c7afff;--muted:#e1cee9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#612550 0,transparent 54%),radial-gradient(ellipse at 98% 18%,#282456 0,transparent 58%),var(--bg);color:var(--fg);font:500 17px/1.35 system-ui,sans-serif}
+.wrap{width:min(96%,1540px);margin:auto;padding:20px clamp(4px,2vw,28px) 25px}header,.toolbar,.foot,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}.logo{display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:850;font-size:clamp(14px,1.3vw,20px)}.logo i{width:24px;height:24px;display:inline-block;border-radius:50%;background:conic-gradient(var(--pink),#ffbd77,var(--lime),var(--violet),var(--pink));box-shadow:0 0 22px #ff8dac55}
+button,a.cta{font:inherit;font-weight:750;color:inherit;min-height:44px;padding:10px 16px;border:1px solid #faf0ff55;border-radius:12px;background:#231b34;text-decoration:none;cursor:pointer}button:hover,a.cta:hover{background:#3a2a4c}button:focus,a:focus,iframe:focus{outline:3px solid var(--lime);outline-offset:3px}button[aria-selected="true"],button.active{background:var(--lime);color:#171023;border-color:var(--lime)}.stage{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(225px,1fr);gap:20px;align-items:stretch}.deck{min-height:440px;background:linear-gradient(145deg,#39204e,#181228 67%);border:1px solid #e2c7fb55;border-radius:24px;padding:clamp(16px,3vw,40px);display:grid;align-content:center;gap:15px}.deck h1{font-size:clamp(28px,6vw,82px);line-height:1.04;letter-spacing:-.06em;margin:0;overflow-wrap:anywhere}.deck audio{width:100%;margin:0}.queue{overflow:auto;max-height:265px;padding:0;list-style:none;margin:0;display:grid;gap:6px;align-content:start}.queue button{width:100%;text-align:left;overflow-wrap:anywhere}.picker{position:relative;display:inline-flex;align-items:center;font-weight:750;min-height:44px;padding:8px 14px;border:1px solid #faf0ff55;border-radius:12px;background:#231b34;cursor:pointer}.picker:focus-within{outline:3px solid var(--lime);outline-offset:3px}.picker input{position:absolute;width:100%;height:100%;opacity:0;inset:0;cursor:pointer}.dim{font-size:.86em}.player{border-radius:24px;overflow:hidden;background:#100d18;aspect-ratio:16/9;align-self:start;border:1px solid #e2c7fb55;box-shadow:0 15px 65px #0e091a88}iframe{display:block;width:100%;height:100%;border:0}.panel{padding:clamp(18px,2vw,36px);border:1px solid #e2c7fb55;border-radius:24px;background:#271b39;display:flex;flex-direction:column;justify-content:space-between;gap:14px}.eyebrow{letter-spacing:.18em;color:var(--lime);font-weight:850;font-size:.83em}.panel h1,.game h2{line-height:.96;font-size:clamp(44px,6.1vw,105px);letter-spacing:-.08em;margin:.2em 0}.panel h1 span{display:block;color:var(--pink)}.muted{color:var(--muted);margin:0}.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.chapters button{font-size:.92em;text-align:left;padding:8px 10px}.chapters small{display:block;font-variant-numeric:tabular-nums;opacity:.85}
+.foot{justify-content:space-between;margin-top:12px;font-size:.92em}.foot a{color:var(--violet);padding:10px 4px;display:inline-block}.game{min-height:min(67vh,630px);border-radius:26px;padding:clamp(24px,6vw,105px);display:grid;align-content:center;justify-items:start;gap:18px;background:linear-gradient(125deg,#391b57,#613452 58%,#7d433c);border:1px solid #ffc9ee66}.game h2{max-width:18ch;font-size:clamp(34px,6vw,88px);line-height:1.04}.clock{color:var(--lime);font-size:clamp(70px,16vw,226px);line-height:1;font-weight:900;letter-spacing:-.07em;font-variant-numeric:tabular-nums}.ambient{min-height:70vh;position:relative;overflow:hidden;border-radius:25px;display:grid;place-items:center;isolation:isolate;background:#1f1433}.ambient::before{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 25deg,#f36d9d,#6d52e6,#17116a,#339ac0,#b8e769,#fdb268,#f36d9d);filter:blur(70px);opacity:.83;animation:orbit 32s linear infinite}.ambient strong{font-size:clamp(70px,18vw,220px);letter-spacing:-.095em;text-shadow:0 4px 60px #241039a0}.ambient.frozen::before{animation-play-state:paused}@keyframes orbit{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.ambient::before{animation:none}}[hidden]{display:none!important}
+@media(max-width:900px){.stage{grid-template-columns:1fr;gap:12px}.panel{padding:16px;display:grid;grid-template-columns:1fr 1fr}.panel h1{font-size:clamp(34px,7vw,74px)}.game{min-height:60vh}}@media(max-width:510px){.wrap{width:96%;padding:12px 4px}.panel{grid-template-columns:1fr}.logo{width:100%}header{gap:10px}.tabs{gap:6px}button,a.cta{padding:8px 10px}.player,.panel{border-radius:16px}.foot{gap:2px}}
+body:fullscreen{overflow:auto}
+</style></head>
+<body><main class="wrap"><header>
+<div class="logo"><i aria-hidden="true"></i> Party / TV mode</div>
+<nav class="tabs" aria-label="Режимы" role="tablist">
+<button role="tab" id="tab-music" aria-controls="music" aria-selected="true" data-mode="music">Музыка</button>
+<button role="tab" id="tab-games" aria-controls="games" aria-selected="false" data-mode="games">Игры</button>
+<button role="tab" id="tab-glow" aria-controls="glow" aria-selected="false" data-mode="glow">Фон</button>
+</nav><button id="full">⛶ На весь экран</button></header>
+<section id="music" role="tabpanel" aria-labelledby="tab-music">
+<div class="stage"><div class="deck">
+<div class="eyebrow">01 / MUSIC</div><h1 id="track-name">Музыка на вечер</h1>
+<p class="muted" id="track-meta" aria-live="polite">Выбери папку или несколько аудиофайлов. Они останутся на этом устройстве.</p>
+<div class="toolbar"><label class="picker">Выбрать папку<input id="folder" type="file" webkitdirectory multiple></label><label class="picker">Выбрать файлы<input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.opus,.aac,.aiff" multiple></label></div>
+<audio id="audio" controls preload="metadata"></audio>
+<div class="toolbar"><button id="prev" disabled>← Назад</button><button id="play" disabled>▶ Играть</button><button id="next-track" disabled>Дальше →</button><button id="shuffle" aria-pressed="false" disabled>Перемешать</button></div>
+</div><aside class="panel"><div><div class="eyebrow">UP NEXT</div><h2>Очередь <span id="count"></span></h2><p class="muted dim" id="empty">Треки появятся после выбора файлов.</p></div><ol class="queue" id="queue" aria-label="Очередь треков"></ol></aside></div>
+<div class="foot"><span class="muted">Для ТВ: открой страницу на ноутбуке, подключи HDMI и включи полный экран.</span></div>
+</section>
+<section id="games" role="tabpanel" aria-labelledby="tab-games" hidden><div class="game">
+<div class="eyebrow">02 / ROUND</div><h2 id="prompt" aria-live="polite">Угадай песню по трём секундам</h2>
+<p class="muted" id="rules">Ведущий включает отрывок, остальные угадывают название или исполнителя.</p>
+<div class="clock" id="timer" role="timer">0:30</div>
+<p class="muted" id="timer-note" aria-live="polite">30 секунд на раунд</p>
+<div class="toolbar"><button id="next">Следующая игра →</button><button id="start">Старт</button><button id="reset">Сброс</button></div>
+</div></section>
+<section id="glow" role="tabpanel" aria-labelledby="tab-glow" hidden><div class="ambient" id="ambient"><strong>PARTY</strong></div><div class="foot"><button id="freeze" aria-pressed="false">Заморозить фон</button><span class="muted">Музыка продолжает играть.</span></div></section>
+</main><script>
+"use strict";
+const q=s=>document.querySelector(s), qa=s=>Array.from(document.querySelectorAll(s));
+const tabs=qa('[data-mode]');
+let mode='music';
+function select(next){
+  if(mode===next)return;
+  if(mode==="games")pause();
+  mode=next;
+  tabs.forEach(b=>{const on=b.dataset.mode===mode;b.setAttribute("aria-selected",String(on));q("#"+b.dataset.mode).hidden=!on;});
+}
+tabs.forEach((b,i)=>{b.addEventListener("click",()=>select(b.dataset.mode));b.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();select(n.dataset.mode);}});});
+const a=q("#audio"); let tracks=[], current=-1, objectUrl=null, shuffled=false, order=[], offset=-1;
+const readable=f=>f.name.replace(/\.[^.]+$/,"").replace(/_/g," ");
+function rebuild(){const others=tracks.map((_,i)=>i).filter(i=>i!==current);if(shuffled){for(let j=others.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[others[j],others[k]]=[others[k],others[j]];}order=current<0?others:[current,...others];offset=current<0?-1:0;}else{order=tracks.map((_,i)=>i);offset=current;}}
+function paint(){q("#count").textContent=tracks.length?"· "+tracks.length:"";q("#empty").hidden=!!tracks.length;
+ for(const id of ["#prev","#play","#next-track","#shuffle"])q(id).disabled=!tracks.length;
+ q("#queue").replaceChildren(...order.map(i=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=readable(tracks[i]);b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","true");b.addEventListener("click",()=>choose(i,true));li.append(b);return li;}));}
+function state(){q("#play").textContent=a.paused?"▶ Играть":"Ⅱ Пауза";}
+function playTrack(){a.play().catch(()=>{q("#track-meta").textContent="Не удалось запустить этот файл. Попробуй MP3 или следующий трек.";});}
+function choose(i,play){if(!tracks[i])return;const old=objectUrl;current=i;offset=order.indexOf(i);objectUrl=URL.createObjectURL(tracks[i]);a.src=objectUrl;if(old)URL.revokeObjectURL(old);q("#track-name").textContent=readable(tracks[i]);q("#track-meta").textContent=(offset+1)+" / "+tracks.length;paint();if(play)playTrack();}
+function moveTrack(step,auto){if(!order.length)return;const next=offset+step;if(auto&&next>=order.length){q("#track-meta").textContent="Очередь закончилась";return;}choose(order[(next+order.length)%order.length],true);}
+function importFiles(list){const audio=Array.from(list).filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|flac|wav|ogg|opus|aac|aiff|oga|wma|alac)$/i.test(f.name));if(!audio.length){q("#track-meta").textContent="В выбранных файлах не нашлось аудио.";return;}
+ const c=new Intl.Collator("ru",{numeric:true,sensitivity:"base"});tracks=audio.sort((x,y)=>c.compare(x.webkitRelativePath||x.name,y.webkitRelativePath||y.name));current=-1;rebuild();choose(order[0],false);}
+for(const id of ["#folder","#files"])q(id).addEventListener("change",e=>{importFiles(e.target.files);e.target.value="";});
+q("#shuffle").addEventListener("click",e=>{shuffled=!shuffled;e.currentTarget.classList.toggle("active",shuffled);e.currentTarget.setAttribute("aria-pressed",String(shuffled));rebuild();paint();});
+q("#play").addEventListener("click",()=>a.paused?playTrack():a.pause());q("#prev").addEventListener("click",()=>moveTrack(-1,false));q("#next-track").addEventListener("click",()=>moveTrack(1,false));
+a.addEventListener("play",state);a.addEventListener("pause",state);a.addEventListener("ended",()=>{state();moveTrack(1,true);});a.addEventListener("loadedmetadata",()=>{q("#track-meta").textContent=(offset+1)+" / "+tracks.length;});a.addEventListener("error",()=>{if(current>=0)q("#track-meta").textContent="Браузер не смог открыть этот файл. Попробуй MP3 или следующий трек.";});
+const full=q("#full"); if(!document.fullscreenEnabled)full.hidden=true;
+full.addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.body.requestFullscreen();}catch{}});
+document.addEventListener("fullscreenchange",()=>full.textContent=document.fullscreenElement?"Выйти из полного экрана":"⛶ На весь экран");
+const games=[
+ ["Угадай песню по трём секундам","Ведущий включает отрывок, остальные угадывают название или исполнителя."],
+ ["Саундтрек к абсурду","Назовите трек для сцены: вы эффектно опаздываете на собственную свадьбу."],
+ ["Объясни песню без названия","Опиши сюжет или настроение песни, не произнося ни строчки. Остальные угадывают."],
+ ["Песня для финальных титров","Каждый предлагает один трек для финала этой вечеринки. Выберите победителя голосованием."],
+ ["Танец наугад","Один человек придумывает движение, остальные повторяют. Каждые десять секунд смена ведущего."]];
+let game=0,left=30000,until=0,tick=null;
+function draw(){const s=Math.ceil(left/1000);q("#timer").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function pause(){if(tick!==null){clearInterval(tick);left=Math.max(0,until-Date.now());tick=null;draw();}q("#start").textContent=left===30000?"Старт":left===0?"Заново":"Продолжить";}
+function reset(){pause();left=30000;draw();q("#start").textContent="Старт";q("#timer-note").textContent="30 секунд на раунд";}
+q("#start").addEventListener("click",()=>{if(tick!==null){pause();return;}if(!left)reset();until=Date.now()+left;q("#start").textContent="Пауза";q("#timer-note").textContent="Раунд идёт";tick=setInterval(()=>{left=Math.max(0,until-Date.now());draw();if(!left){pause();q("#timer-note").textContent="Время вышло!";}},100);});
+q("#reset").addEventListener("click",reset);
+q("#next").addEventListener("click",()=>{game=(game+1)%games.length;q("#prompt").textContent=games[game][0];q("#rules").textContent=games[game][1];reset();});
+q("#freeze").addEventListener("click",e=>{const frozen=q("#ambient").classList.toggle("frozen");e.currentTarget.setAttribute("aria-pressed",String(frozen));e.currentTarget.textContent=frozen?"Оживить фон":"Заморозить фон";});
+</script></body></html>
