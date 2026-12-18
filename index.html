@@ -43,6 +43,7 @@ summary{display:list-item;list-style-position:inside;color:var(--muted);font-siz
 [hidden]{display:none!important}body:fullscreen{overflow:auto}
 @media(max-width:680px){.stage{grid-template-columns:1fr;gap:24px;min-height:0;padding:40px 0 24px}.counter{font-size:clamp(65px,18vw,140px)}header{gap:0}.tabs{gap:11px}}
 .server-form{display:flex;align-items:end;gap:14px;flex-wrap:wrap;padding:6px 0 16px}.server-form label{flex:1;min-width:min(100%,260px);color:var(--muted);font-size:.86em}.server-form input{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:0;padding:10px;color:var(--fg);background:var(--bg);font:inherit}.server-form button{color:var(--accent)}.server-form p{flex-basis:100%;margin:0;font-size:.86em;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:clamp(12px,2vw,24px);flex-wrap:wrap}.top-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:750;text-decoration:none}.top-actions a:hover{text-decoration:underline;text-underline-offset:.2em}
 </style></head>
 <body><main class="wrap"><header>
 <div class="logo">Party / 01</div>
@@ -50,7 +51,7 @@ summary{display:list-item;list-style-position:inside;color:var(--muted);font-siz
 <button role="tab" id="tab-music" aria-controls="music" aria-selected="true" data-mode="music">Музыка</button>
 <button role="tab" id="tab-games" aria-controls="games" aria-selected="false" data-mode="games">Игры</button>
 
-</nav><button id="full">Полный экран</button></header>
+</nav><div class="top-actions"><a id="tv-pair" href="http://192.168.0.158:8788/" rel="noreferrer" referrerpolicy="no-referrer" title="Открыть QR для подключения в домашней сети">Подключить ТВ ↗</a><button id="full">Полный экран</button></div></header>
 <section id="music" role="tabpanel" aria-labelledby="tab-music">
 <div class="stage"><div class="counter" id="track-no" aria-hidden="true">—</div>
 <div class="deck"><p class="kicker">Сейчас играет</p><h1 id="track-name">Музыка<br>на вечер.</h1><p id="artist" hidden></p>
