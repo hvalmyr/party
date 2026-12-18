@@ -42,6 +42,7 @@ summary{display:list-item;list-style-position:inside;color:var(--muted);font-siz
 .clock{font-size:clamp(68px,11vw,200px);line-height:1;font-weight:850;letter-spacing:-.08em;color:var(--accent);font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}body:fullscreen{overflow:auto}
 @media(max-width:680px){.stage{grid-template-columns:1fr;gap:24px;min-height:0;padding:40px 0 24px}.counter{font-size:clamp(65px,18vw,140px)}header{gap:0}.tabs{gap:11px}}
+.server-form{display:flex;align-items:end;gap:14px;flex-wrap:wrap;padding:6px 0 16px}.server-form label{flex:1;min-width:min(100%,260px);color:var(--muted);font-size:.86em}.server-form input{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:0;padding:10px;color:var(--fg);background:var(--bg);font:inherit}.server-form button{color:var(--accent)}.server-form p{flex-basis:100%;margin:0;font-size:.86em;color:var(--muted)}
 </style></head>
 <body><main class="wrap"><header>
 <div class="logo">Party / 01</div>
@@ -59,7 +60,7 @@ summary{display:list-item;list-style-position:inside;color:var(--muted);font-siz
 <div class="times"><span id="elapsed">0:00</span><span id="total">0:00</span></div>
 <div class="toolbar"><button id="prev" disabled>← Назад</button><button id="play" disabled>▶ Играть</button><button id="next-track" disabled>Дальше →</button><button id="shuffle" aria-pressed="false" disabled>Перемешать</button></div></div>
 <div class="secondary"><label class="picker">Выбрать папку<input id="folder" type="file" webkitdirectory multiple></label><label class="picker">Выбрать файлы<input id="files" type="file" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.opus,.aac,.aiff" multiple></label><label class="muted" for="volume">Громкость</label><input id="volume" type="range" min="0" max="1" step="0.01" value="1"></div>
-<details><summary>Очередь <span id="count"></span></summary><p class="muted" id="empty">Треки появятся после выбора файлов.</p><ol class="queue" id="queue" aria-label="Очередь треков"></ol></details>
+<details><summary>Серверная библиотека</summary><form id="server-form" class="server-form"><label>Адрес библиотеки (HTTPS)<input id="server-url" type="url" required placeholder="https://music.example.net/library.json" autocomplete="off" spellcheck="false"></label><button id="server-connect" type="submit">Подключить</button><p id="server-status" role="status">Введите адрес файла library.json.</p></form></details><details><summary>Очередь <span id="count"></span></summary><p class="muted" id="empty">Треки появятся после выбора файлов.</p><ol class="queue" id="queue" aria-label="Очередь треков"></ol></details>
 </section>
 <section id="games" role="tabpanel" aria-labelledby="tab-games" hidden><div class="game">
 <div class="eyebrow">02 / ROUND</div><h2 id="prompt" aria-live="polite">Угадай песню по трём секундам</h2>
@@ -82,27 +83,59 @@ function select(next){
 }
 tabs.forEach((b,i)=>{b.addEventListener("click",()=>select(b.dataset.mode));b.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();select(n.dataset.mode);}});});
 const a=q("#audio"); let tracks=[], current=-1, objectUrl=null, shuffled=false, order=[], offset=-1;
-const readable=f=>f.name.replace(/\.[^.]+$/,"").replace(/_/g," ");
+const readable=f=>f.remote?([f.artist,f.title].filter(Boolean).join(" - ")):f.name.replace(/\.[^.]+$/,"").replace(/_/g," ");
 function rebuild(){const others=tracks.map((_,i)=>i).filter(i=>i!==current);if(shuffled){for(let j=others.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[others[j],others[k]]=[others[k],others[j]];}order=current<0?others:[current,...others];offset=current<0?-1:0;}else{order=tracks.map((_,i)=>i);offset=current;}}
 function paint(){q("#track-no").textContent=offset<0?"—":String(offset+1).padStart(2,"0");q("#count").textContent=tracks.length?"· "+tracks.length:"";q("#empty").hidden=!!tracks.length;
  for(const id of ["#prev","#play","#next-track","#shuffle"])q(id).disabled=!tracks.length;
  q("#queue").replaceChildren(...order.map(i=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=readable(tracks[i]);b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","true");b.addEventListener("click",()=>{choose(i,true);q("#queue button[aria-current]")?.focus({preventScroll:true});});li.append(b);return li;}));}
 function state(){q("#play").textContent=a.paused?"▶ Играть":"Ⅱ Пауза";}
 function playTrack(){a.play().catch(()=>{q("#track-meta").textContent="Не удалось запустить этот файл. Попробуй MP3 или следующий трек.";});}
-function choose(i,play){if(!tracks[i])return;const old=objectUrl;current=i;offset=order.indexOf(i);objectUrl=URL.createObjectURL(tracks[i]);a.src=objectUrl;if(old)URL.revokeObjectURL(old);const name=readable(tracks[i]).replace(/^\d{1,3}[ ._–-]+(?=\S)/,"");const parts=name.split(" - ");q("#track-name").textContent=parts.length>1?parts.slice(1).join(" - "):name;q("#artist").textContent=parts.length>1?parts[0]:"";q("#artist").hidden=parts.length<2;q("#track-meta").textContent=tracks.length+" в очереди";paint();if(play)playTrack();}
+function choose(i,play){if(!tracks[i])return;const old=objectUrl;current=i;offset=order.indexOf(i);const track=tracks[i];objectUrl=track.remote?null:URL.createObjectURL(track);a.src=track.remote?track.url:objectUrl;if(old)URL.revokeObjectURL(old);const name=readable(track).replace(/^\d{1,3}[ ._–-]+(?=\S)/,"");const parts=name.split(" - ");q("#track-name").textContent=track.remote?track.title:parts.length>1?parts.slice(1).join(" - "):name;q("#artist").textContent=track.remote?track.artist:parts.length>1?parts[0]:"";q("#artist").hidden=!q("#artist").textContent;q("#track-meta").textContent=tracks.length+" в очереди";paint();if(play)playTrack();}
 function moveTrack(step,auto){if(!order.length)return;const next=offset+step;if(auto&&next>=order.length){q("#track-meta").textContent="Очередь закончилась";return;}choose(order[(next+order.length)%order.length],true);}
-function importFiles(list){const audio=Array.from(list).filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|flac|wav|ogg|opus|aac|aiff|oga|wma|alac)$/i.test(f.name));if(!audio.length){q("#track-meta").textContent="В выбранных файлах не нашлось аудио.";return;}
+function importFiles(list){if(serverRequest){serverRequest.abort();serverRequest=null;q("#server-connect").disabled=false;q("#server-status").textContent="Подключение отменено: выбраны локальные файлы.";}const audio=Array.from(list).filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|flac|wav|ogg|opus|aac|aiff|oga|wma|alac)$/i.test(f.name));if(!audio.length){q("#track-meta").textContent="В выбранных файлах не нашлось аудио.";return;}
  const c=new Intl.Collator("ru",{numeric:true,sensitivity:"base"});tracks=audio.sort((x,y)=>c.compare(x.webkitRelativePath||x.name,y.webkitRelativePath||y.name));current=-1;rebuild();choose(order[0],false);}
 for(const id of ["#folder","#files"])q(id).addEventListener("change",e=>{importFiles(e.target.files);e.target.value="";});
 q("#shuffle").addEventListener("click",e=>{shuffled=!shuffled;e.currentTarget.classList.toggle("active",shuffled);e.currentTarget.setAttribute("aria-pressed",String(shuffled));rebuild();paint();});
 q("#play").addEventListener("click",()=>a.paused?playTrack():a.pause());q("#prev").addEventListener("click",()=>moveTrack(-1,false));q("#next-track").addEventListener("click",()=>moveTrack(1,false));
-a.addEventListener("play",state);a.addEventListener("pause",state);a.addEventListener("ended",()=>{state();moveTrack(1,true);});a.addEventListener("loadedmetadata",()=>{q("#track-meta").textContent=tracks.length+" в очереди";});a.addEventListener("error",()=>{if(current>=0)q("#track-meta").textContent="Браузер не смог открыть этот файл. Попробуй MP3 или следующий трек.";});
+a.addEventListener("play",state);a.addEventListener("pause",state);a.addEventListener("ended",()=>{state();moveTrack(1,true);});a.addEventListener("loadedmetadata",()=>{q("#track-meta").textContent=tracks.length+" в очереди";});a.addEventListener("error",()=>{if(current>=0)q("#track-meta").textContent="Браузер не смог открыть трек. Проверь формат, доступ к файлу или попробуй следующий.";});
 const seek=q("#seek");
 const fmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 function drawProgress(){const known=Number.isFinite(a.duration)&&a.duration>0;seek.disabled=!known;seek.max=known?a.duration:1;seek.value=known?a.currentTime:0;q("#elapsed").textContent=fmt(a.currentTime||0);q("#total").textContent=fmt(known?a.duration:0);seek.setAttribute("aria-valuetext",fmt(a.currentTime||0)+" из "+fmt(known?a.duration:0));}
 for(const event of ["loadedmetadata","durationchange","timeupdate","emptied"])a.addEventListener(event,drawProgress);
 seek.addEventListener("input",()=>{if(Number.isFinite(a.duration))a.currentTime=Number(seek.value);});
 q("#volume").addEventListener("input",e=>{a.volume=Number(e.target.value);});
+let serverRequest=null;
+function secureUrl(value,base){const u=new URL(value,base);if(u.protocol!=="https:"||u.username||u.password||u.hash)throw new Error("URL");return u;}
+function parseLibrary(raw,base){
+ if(raw?.version!==1||!Array.isArray(raw.tracks)||!raw.tracks.length||raw.tracks.length>1000)throw new Error("FORMAT");
+ return raw.tracks.map(record=>{
+  if(typeof record?.url!=="string"||!record.url.trim()||record.url.length>4096||typeof record.title!=="string"||!record.title.trim()||record.title.length>250||(record.artist!==undefined&&(typeof record.artist!=="string"||record.artist.length>250)))throw new Error("FORMAT");
+  const u=secureUrl(record.url,base);if(u.origin!==base.origin)throw new Error("ORIGIN");
+  return {remote:true,title:record.title.trim(),artist:(record.artist||"").trim(),url:u.href};
+ });
+}
+q("#server-form").addEventListener("submit",async e=>{
+ e.preventDefault();let base;
+ try{base=secureUrl(q("#server-url").value.trim());}catch{q("#server-status").textContent="Нужна HTTPS-ссылка без логина и пароля в адресе.";return;}
+ if(serverRequest)serverRequest.abort();
+ const req=new AbortController();serverRequest=req;q("#server-connect").disabled=true;
+ q("#server-status").textContent="Подключаю библиотеку…";
+ const timeout=setTimeout(()=>req.abort(),12000);
+ try{
+  const response=await fetch(base.href,{signal:req.signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  if(Number(response.headers.get("content-length"))>500000)throw new Error("FORMAT");
+  const raw=await response.text();if(raw.length>500000)throw new Error("FORMAT");
+  let manifest;try{manifest=JSON.parse(raw);}catch{throw new Error("FORMAT");}
+  const items=parseLibrary(manifest,base);if(serverRequest!==req)return;
+  tracks=items;current=-1;rebuild();choose(order[0],false);
+  q("#server-status").textContent="Подключено. Треков: "+tracks.length+".";
+ }catch(err){
+  if(serverRequest!==req)return;
+  const message=err.message;
+  q("#server-status").textContent=message==="FORMAT"?"Не удалось прочитать список версии 1. Проверь library.json.":message==="ORIGIN"?"Аудиофайлы должны быть на том же сервере, что и library.json.":message==="URL"?"В списке есть недопустимый адрес файла.":message.startsWith("HTTP ")?"Сервер вернул "+message+".":err.name==="AbortError"?"Сервер не ответил вовремя.":"Не удалось подключиться. Проверь HTTPS, адрес и разрешение CORS.";
+ }finally{clearTimeout(timeout);if(serverRequest===req){serverRequest=null;q("#server-connect").disabled=false;}}
+});
 const full=q("#full"); if(!document.fullscreenEnabled)full.hidden=true;
 full.addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.body.requestFullscreen();}catch{}});
 document.addEventListener("fullscreenchange",()=>full.textContent=document.fullscreenElement?"Выйти из полного экрана":"⛶ На весь экран");
